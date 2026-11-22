@@ -4,6 +4,7 @@ import { actorNavigation } from '../config/navigation.js'
 import WalletStatus from './WalletStatus.jsx'
 import MockControls from './MockControls.jsx'
 import MockSessionProvider from '../contexts/MockSessionProvider.jsx'
+import WalletProvider from '../contexts/WalletProvider.jsx'
 import HoneyBackdrop from './HoneyBackdrop.jsx'
 import AppIcon from './AppIcon.jsx'
 import '../mock.css'
@@ -20,7 +21,7 @@ function NavigationItem({ to, children, end = false }) {
 }
 
 export default function AppLayout() {
-  return <MockSessionProvider><LayoutContent /></MockSessionProvider>
+  return <WalletProvider><MockSessionProvider><LayoutContent /></MockSessionProvider></WalletProvider>
 }
 
 function LayoutContent() {
@@ -54,7 +55,7 @@ function LayoutContent() {
 
       <div className="app-body">
         {pathname === '/' && <HoneyBackdrop />}
-        <header className="topbar"><MockControls /><WalletStatus role="MetaMask setup pending" /></header>
+        <header className="topbar"><MockControls /><WalletStatus /></header>
         <main id="main-content" className="main-content"><div className="route-content" key={pathname}><Outlet /></div></main>
         <footer className="footer"><span>HoneyTrace <span className="footer-divider">/</span> From hive to shelf</span><span>Local demo · no blockchain transactions</span></footer>
       </div>

@@ -1,6 +1,6 @@
 # HoneyTrace — dark gold interface
 
-This frontend is based on the uploaded Stage F project. The service, mock fixtures, role permissions, storage key, forms, public batch history, package.json and package-lock.json are preserved. All interface copy is English. MetaMask is still not connected; the header shows its actual disconnected state.
+This frontend is based on the uploaded Stage F project. The service, mock fixtures, role permissions, storage key, forms, public batch history, package.json and package-lock.json are preserved. All interface copy is English. Stage E now adds a real MetaMask browser-extension connection in the header; see STAGE_E_METAMASK.md for setup and checks. The business workflow still uses the mock service.
 
 ## Install in the existing repository
 
@@ -41,13 +41,13 @@ A null videoSrc deliberately makes no request for a missing MP4. The video compo
 
 Run from frontend:
 
-    node --test tests/contractService.test.mjs
+    node --test tests/contractService.test.mjs tests/walletService.test.mjs
     npm run lint
     npm run build
 
 Validation performed for this delivery:
 
-- All 14 included service acceptance tests passed.
+- All 14 service acceptance tests and 15 wallet-state tests passed.
 - Production build passed with React 19, React Router 7 and Vite 8.
 - JSDOM UI checks passed for routes, public lookup, creation, accepted five-step workflow, rejection, admin roles, persistence and reset.
 - Absence of the motion button, changes to reduced-motion preference, optional-video error fallback, and suppression of video in reduced-motion mode passed component checks.
@@ -68,7 +68,7 @@ A live visual browser review could not be completed because the cloud browser co
 
 Use the VS Code Source Control interface and Command Palette for Git. Suggested commit message:
 
-    style: redesign interface with dark gold theme and motion
+    feat: add basic MetaMask wallet connection
 
 Stage the source and the new public/media image. Exclude ZIP archives, node_modules and dist.
 
