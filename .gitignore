@@ -3,3 +3,6 @@ node_modules/
 artifacts/
 cache/
 .DS_Store
+dist/
+.env.*
+!.env.example
