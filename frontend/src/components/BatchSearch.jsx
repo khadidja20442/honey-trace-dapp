@@ -21,7 +21,7 @@ export default function BatchSearch() {
     <form className="batch-search" onSubmit={handleSubmit} noValidate>
       <label htmlFor={inputId}>Batch ID</label>
       <div className="search-row">
-        <input id={inputId} type="text" inputMode="numeric" maxLength={78} autoComplete="off" placeholder="e.g. 1" value={value} onChange={(event) => {setValue(event.target.value); setError('')}} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} />
+        <input id={inputId} type="text" inputMode="numeric" maxLength={78} autoComplete="off" placeholder="Enter batch ID · try 1–6" value={value} onChange={(event) => {setValue(event.target.value); setError('')}} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} />
         <button className="button button-primary" type="submit">Trace batch <span aria-hidden="true">→</span></button>
       </div>
       {error && <p id={errorId} className="form-error" role="alert">{error}</p>}

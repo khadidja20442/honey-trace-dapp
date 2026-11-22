@@ -4,12 +4,16 @@ import { actorNavigation } from '../config/navigation.js'
 import WalletStatus from './WalletStatus.jsx'
 import MockControls from './MockControls.jsx'
 import MockSessionProvider from '../contexts/MockSessionProvider.jsx'
+import HoneyBackdrop from './HoneyBackdrop.jsx'
+import AppIcon from './AppIcon.jsx'
 import '../mock.css'
 
-function NavigationItem({ to, symbol, children, end = false }) {
+const navigationIcons = { '/': 'home', '/traceability': 'search', '/beekeeper': 'hive', '/laboratory': 'lab', '/processor': 'jar', '/distributor': 'truck', '/retailer': 'store', '/admin': 'shield' }
+
+function NavigationItem({ to, children, end = false }) {
   return (
     <NavLink to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
-      <span className="nav-symbol" aria-hidden="true">{symbol}</span>
+      <span className="nav-symbol"><AppIcon name={navigationIcons[to]} size={23} /></span>
       <span>{children}</span>
     </NavLink>
   )
@@ -30,18 +34,17 @@ function LayoutContent() {
   }, [pathname, pageLabel])
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${pathname === '/' ? ' is-home' : ''}`}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar">
         <Link to="/" className="brand" aria-label="HoneyTrace home">
           <img src="/honeytrace.svg" width="40" height="40" alt="" />
-          <span>HoneyTrace<small>From hive to shelf.</small></span>
+          <span>HoneyTrace</span>
         </Link>
         <nav aria-label="Main navigation">
-          <p className="nav-group-label">Discover</p>
           <NavigationItem to="/" symbol="⌂" end>Overview</NavigationItem>
           <NavigationItem to="/traceability" symbol="#">Trace a batch</NavigationItem>
-          <p className="nav-group-label">Supply chain workspaces</p>
+          <p className="nav-group-label">Workspaces</p>
           <div className="actor-navigation">
             {actorNavigation.map((item) => <NavigationItem key={item.path} to={item.path} symbol={item.symbol}>{item.label}</NavigationItem>)}
           </div>
@@ -50,10 +53,10 @@ function LayoutContent() {
       </aside>
 
       <div className="app-body">
-        <header className="topbar"><span className="breadcrumb">HoneyTrace <span aria-hidden="true">/</span> <strong>{pageLabel}</strong></span><WalletStatus role="Real wallet" /></header>
-        <MockControls />
-        <main id="main-content" className="main-content"><Outlet /></main>
-        <footer className="footer"><span>HoneyTrace</span><span>Honey supply chain traceability</span></footer>
+        {pathname === '/' && <HoneyBackdrop />}
+        <header className="topbar"><MockControls /><WalletStatus role="MetaMask setup pending" /></header>
+        <main id="main-content" className="main-content"><div className="route-content" key={pathname}><Outlet /></div></main>
+        <footer className="footer"><span>HoneyTrace <span className="footer-divider">/</span> From hive to shelf</span><span>Local demo · no blockchain transactions</span></footer>
       </div>
     </div>
   )
