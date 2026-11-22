@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam shadowing false
+title HoneyTrace — Cas d'utilisation (brouillon)
+actor Administrateur as Admin
+actor Apiculteur as Bee
+actor Laboratoire as Lab
+actor Transformateur as Pack
+actor Distributeur as Dist
+actor Détaillant as Retail
+actor "Consommateur / visiteur" as Consumer
+rectangle "DApp HoneyTrace" {
+  usecase "Gérer les rôles" as UC1
+  usecase "Créer un lot" as UC2
+  usecase "Consulter ses lots" as UC3
+  usecase "Accepter / rejeter une analyse" as UC4
+  usecase "Enregistrer le conditionnement" as UC5
+  usecase "Générer / imprimer le QR" as UC6
+  usecase "Enregistrer la distribution" as UC7
+  usecase "Enregistrer la mise en vente" as UC8
+  usecase "Consulter un lot, son historique\net ses documents publics" as UC9
+}
+Admin -- UC1
+Bee -- UC2
+Bee -- UC3
+Lab -- UC4
+Pack -- UC5
+Pack -- UC6
+Dist -- UC7
+Retail -- UC8
+Consumer -- UC9
+note bottom of UC9
+  Lecture publique sans connexion MetaMask.
+  Tous les acteurs peuvent aussi consulter le lien public.
+end note
+note bottom of UC4
+  Photo et certificat : IPFS.
+  Références enregistrées par les opérations autorisées.
+end note
+@enduml

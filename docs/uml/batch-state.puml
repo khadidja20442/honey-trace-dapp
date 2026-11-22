@@ -1,0 +1,26 @@
+@startuml
+title HoneyTrace — États d'un lot (brouillon)
+hide empty description
+state "Récolté" as Harvested
+state "Analysé" as Analyzed
+state "Conditionné" as Packaged
+state "Distribué" as Distributed
+state "En vente" as ForSale
+state "Rejeté" as Rejected
+[*] --> Harvested : Apiculteur : création
+Harvested --> Analyzed : Laboratoire : analyse acceptée
+Harvested --> Rejected : Laboratoire : analyse rejetée
+Analyzed --> Packaged : Transformateur : conditionnement
+Packaged --> Distributed : Distributeur : distribution
+Distributed --> ForSale : Détaillant : mise en vente
+ForSale --> [*]
+Rejected --> [*]
+note right of Rejected
+  Pas de retour dans le circuit du MVP.
+  La consultation publique reste possible.
+end note
+note right of ForSale
+  Fin du périmètre de suivi du MVP.
+  Aucune vente ni suppression automatique.
+end note
+@enduml
