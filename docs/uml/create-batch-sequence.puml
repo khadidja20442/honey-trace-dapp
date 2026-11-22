@@ -1,0 +1,31 @@
+@startuml
+title HoneyTrace — Création d'un lot (chemin réussi, brouillon)
+actor Apiculteur as A
+participant "Frontend React" as UI
+participant MetaMask as W
+participant "Contrat HoneyTrace" as C
+participant "Upload / IPFS" as I
+A -> UI : Renseigner les données du lot
+UI -> UI : Valider les champs et convertir les unités
+opt Photo fournie
+  UI -> I : Envoyer la photo via le mécanisme d'upload
+  I --> UI : photoCid
+end
+UI -> W : Demander la signature de createBatch(...)
+W -> A : Afficher la demande de confirmation
+A -> W : Accepter
+W -> C : Soumettre la transaction signée via RPC
+activate C
+C -> C : Vérifier rôle, champs et quantité
+C -> C : Créer ID, état Récolté et historique initial
+C --> UI : Receipt après inclusion et tx.wait()
+deactivate C
+UI -> UI : Extraire batchId de BatchCreated dans le receipt
+UI -> C : getBatch(id), getHistory(id) via RPC
+C --> UI : Données et historique
+UI --> A : Afficher le lot créé
+note over UI,C
+  Le contrôle d'accès est effectué par le contrat.
+  Un refus ou un échec n'affiche pas un succès.
+end note
+@enduml
