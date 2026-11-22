@@ -1,74 +1,84 @@
-# HoneyTrace — Stage D: structure, pages and navigation
+# HoneyTrace — Stage F: mock data and contractService
 
-This patch adds an English navigation preview to the React + Vite project created in Stage C. It uses the existing `react-router-dom` dependency. No additional dependency is required for this stage.
+## Before copying
 
-## Install into the existing repository
+This patch targets the English Stage D layout from HoneyTrace_Stage_D_English_UI.zip. Commit that stage first in VS Code. If you have already added a real WalletContext in Stage E, compare AppLayout.jsx before merging: keep your wallet provider/status and add MockSessionProvider/MockControls separately. A demo actor is never a real signer.
 
-1. Finish saving the Stage C work with a commit in VS Code.
-2. Extract this archive outside the repository.
-3. Copy the archive's `frontend` folder into the root of `honey-trace-dapp`, merging its contents with the existing `frontend` folder.
-4. Replace these template files when prompted: `frontend/index.html`, `frontend/src/App.jsx`, `frontend/src/App.css`, and `frontend/src/index.css`.
-5. The remaining files are additions. This patch does not contain `package.json`, `package-lock.json`, `main.jsx`, `node_modules`, `dist`, `.env`, or any Stage B document.
-6. Open a terminal in the existing project's `frontend` folder and run `npm run dev`.
+## Install
 
-If the existing source has already been customized, compare the four replacement files before overwriting them. The Stage C `main.jsx` should render `<App />` and import `index.css`. `App` owns the BrowserRouter; do not add a second BrowserRouter around it.
+1. Extract this archive outside the repository.
+2. Merge its `frontend` directory into the existing project's `frontend` directory.
+3. Replace the Stage D versions of AppLayout.jsx, RoleWorkspace.jsx and PublicBatchPage.jsx, plus the notes in services/, mock/ and contexts/. The other files are additions.
+4. No package.json, lockfile, main.jsx, ABI, Solidity implementation, `.env`, or Stage B document is replaced. No additional dependency is required.
+5. From the existing frontend folder, run `npm run dev`.
 
-## Scope
+The patch retains the Stage D routes and visual design. Its interface and installation instructions are English; it contains no Arabic text.
 
-Working now:
+## What works
 
-- Shared navigation, active-page highlighting, page titles and responsive layout.
-- Separate page components for all five business roles and the administrator.
-- Public traceability search and dynamic `/lot/:id` routing.
-- Positive uint256 batch-ID validation without converting IDs to unsafe JavaScript numbers.
-- Unknown-route handling.
+- Six sample batches, one in each lifecycle state, with consistent histories.
+- Public batch details and history without choosing an actor or connecting a wallet.
+- Creating a local batch, accepting or rejecting an analysis, recording packaging/distribution/sale status.
+- Filtering a beekeeper's own batches and each business workspace's eligible states.
+- Assigning/revoking business roles as demo admin, with protected administrator access.
+- Role/status checks, positive quantities, valid dates, rejection reasons and accepted-analysis certificate references.
+- In-browser persistence under one dedicated key, with a visible warning if persistence fails.
+- An explicit reset with confirmation, affecting only the local mock data and returning the actor selector to Visitor.
 
-For later stages:
+No blockchain transaction, real wallet signature, actual laboratory analysis, IPFS upload or QR generation occurs in this stage. Certificate/photo fields accept a local reference to let you exercise the workflow before file upload is implemented.
 
-- Wallet connection and WalletContext.
-- Role-based access enforcement and contract calls.
-- Mock batches, forms, transactions, IPFS uploads, QR labels and actual batch history.
+## First walkthrough
 
-All workspaces can be opened in this preview. This is navigation, not authorization. The wallet status is explicitly disconnected and write buttons are disabled. A valid batch number opens a route, but no batch is claimed to exist or to have been loaded.
+1. Start as Visitor. Open Trace a batch and enter 1, then 5 and 6. Batch 5 has the full accepted history; batch 6 is rejected.
+2. Select **Demo beekeeper** in the Demo actor selector and open **Beekeeper**.
+3. Create a batch: hive SAI-07, Wildflower, Saida, 2.5 kg, today's harvest date. Leave the photo reference empty. With untouched seed data its ID is 7; use the ID shown after saving rather than assuming it is always 7.
+4. Select **Demo laboratory**, open **Laboratory**, and choose that batch. Accept it with the reference `demo-certificate-7`.
+5. Select **Demo processor**, open **Processor**, and record packaging for the same ID.
+6. Select **Demo distributor**, open **Distributor**, and record distribution.
+7. Select **Demo retailer**, open **Retailer**, and mark it for sale.
+8. Select **Visitor** and search for the ID. Confirm that it has five history entries and the same original quantity and creator.
+9. Refresh the page: the records should persist, while the demo actor returns to Visitor.
 
-## Routes
+## Rejection and access checks
 
-| Route | Page component |
+- Create a second batch, switch to Laboratory, select Rejected and provide a reason. The certificate reference is optional for rejection.
+- The rejected batch is readable but is not eligible for packaging, distribution or sale.
+- As Visitor or as a wrong role, write controls are disabled; the service independently refuses such writes.
+- An accepted analysis requires a non-empty certificate reference. A rejection requires a non-empty reason.
+- As Admin, revoke a business role. Select the affected demo account and check that its writes are disabled; restore its role as Admin to continue.
+- Enter 99999 as a public batch ID: show Batch not found, not an empty invented batch.
+
+## Files and boundaries
+
+| File | Responsibility |
 |---|---|
-| `/` | HomePage.jsx |
-| `/beekeeper` | BeekeeperPage.jsx |
-| `/laboratory` | LaboratoryPage.jsx |
-| `/processor` | ProcessorPage.jsx |
-| `/distributor` | DistributorPage.jsx |
-| `/retailer` | RetailerPage.jsx |
-| `/admin` | AdminPage.jsx |
-| `/traceability` | TraceabilityPage.jsx |
-| `/lot/:id` | PublicBatchPage.jsx |
-| Any other path | NotFoundPage.jsx |
+| src/mock/lots.js | Initial sample batches, histories and dummy accounts |
+| src/services/contractService.js | Validated asynchronous mock API and persistence |
+| src/config/domain.js | Role/status codes matching the proposed interface |
+| src/contexts/MockSessionProvider.jsx | Demo actor and update subscription |
+| src/hooks/ | Mock session access and async batch listing |
+| src/components/BatchActionForm.jsx | Workflow forms through the service |
+| src/components/AdminRolePanel.jsx | Mock role management |
+| src/components/BatchTable.jsx | Reusable batch listing |
+| src/pages/PublicBatchPage.jsx | Read-only details and timeline through the service |
+| src/mock.css | Styles added to the existing English design |
+| tests/contractService.test.mjs | Domain acceptance tests using Node's built-in runner |
 
-Page components are in `frontend/src/pages/`. Reusable UI is in `components/`, navigation metadata in `config/`, and batch-ID parsing in `utils/`. The `contracts/`, `services/`, `mock/`, and `contexts/` directories have English notes describing their next-stage responsibilities.
+The service method names and argument order follow the proposed IHoneyTrace interface. The service return values are normalized frontend objects, not raw Solidity transaction responses. See src/services/README.md for the return contract and real-adapter handoff.
 
-## Manual checks
+## Verification
 
-1. Open the overview and every workspace from the navigation.
-2. Check that the active navigation link changes and browser Back/Forward work.
-3. Open Trace a batch. A blank value, `0`, a negative value, a decimal value, or letters must show a validation error without navigation.
-4. Submit `1`: the URL must become `/lot/1`, showing "Batch record not loaded" rather than invented batch data.
-5. Open `/lot/abc` directly: show "Invalid batch ID".
-6. Open `/missing-page`: show "Page not found".
-7. Resize to a phone width and check for horizontal overflow and readable controls.
-8. Run `npm run build` from `frontend`.
+Run these commands from frontend:
 
-Vite handles local fallback routing. Production hosting will need an SPA rewrite to `index.html` during the deployment stage.
+```text
+node --test tests/contractService.test.mjs
+npm run build
+```
 
-## Git with the VS Code interface
+Manually check page navigation, changing the demo actor, persistence after reload, and the complete accepted/rejected workflows.
 
-- If Stage C has not been merged, continue on `feature/frontend-setup` after committing Stage C.
-- If Stage C is already merged, first switch to `main` using **Git: Checkout to...**, update it using **Git: Pull**, then create the next task branch. `feature/frontend-structure` is a suggested name matching the guide's `feature/nom-de-la-tache` pattern, not a branch name explicitly given in the guide.
-- Review Source Control changes, stage only the intended Stage D files, and commit with `feat: add English app layout and navigation`.
-- Publish or push the branch. If continuing on a branch with an open pull request, the new commits update that pull request; do not create a duplicate.
-- Merge only after the agreed review.
+## Save with VS Code
 
-## Language
+Continue on the current unmerged feature branch. If it has already been merged, first update main and create a new task branch according to the guide's `feature/nom-de-la-tache` pattern. No branch name beyond the guide is imposed by this patch.
 
-The interface, comments, filenames and documentation in this patch are in English. All batch states and role descriptions follow the proposed HoneyTrace documentation. No Solidity function or ABI has been changed by this patch.
+Review Source Control and stage only the intended frontend files, excluding downloaded ZIP archives. Use the commit message `feat: add mock batches and contract service`, then Git: Commit and Git: Push. Existing pull requests on that branch update automatically.

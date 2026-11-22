@@ -2,6 +2,9 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { actorNavigation } from '../config/navigation.js'
 import WalletStatus from './WalletStatus.jsx'
+import MockControls from './MockControls.jsx'
+import MockSessionProvider from '../contexts/MockSessionProvider.jsx'
+import '../mock.css'
 
 function NavigationItem({ to, symbol, children, end = false }) {
   return (
@@ -13,6 +16,10 @@ function NavigationItem({ to, symbol, children, end = false }) {
 }
 
 export default function AppLayout() {
+  return <MockSessionProvider><LayoutContent /></MockSessionProvider>
+}
+
+function LayoutContent() {
   const { pathname } = useLocation()
   const pageLabel = actorNavigation.find((item) => item.path === pathname)?.label
     ?? (pathname === '/' ? 'Overview' : pathname.startsWith('/lot/') ? 'Batch traceability' : pathname === '/traceability' ? 'Traceability' : 'Page not found')
@@ -43,8 +50,8 @@ export default function AppLayout() {
       </aside>
 
       <div className="app-body">
-        <header className="topbar"><span className="breadcrumb">HoneyTrace <span aria-hidden="true">/</span> <strong>{pageLabel}</strong></span><WalletStatus /></header>
-        <div className="preview-notice"><span className="preview-dot" aria-hidden="true" />Navigation preview · Wallet and blockchain actions are not active.</div>
+        <header className="topbar"><span className="breadcrumb">HoneyTrace <span aria-hidden="true">/</span> <strong>{pageLabel}</strong></span><WalletStatus role="Real wallet" /></header>
+        <MockControls />
         <main id="main-content" className="main-content"><Outlet /></main>
         <footer className="footer"><span>HoneyTrace</span><span>Honey supply chain traceability</span></footer>
       </div>
