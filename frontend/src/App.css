@@ -228,3 +228,15 @@
 .wallet-message-actions button:disabled { opacity: .5; }
 @media (max-width: 1200px) { .topbar { flex-wrap: wrap; } .wallet-widget { margin-left: auto; } }
 @media (max-width: 600px) { .wallet-widget { width: 100%; max-width: none; } .wallet-widget .wallet-status { margin: 0; } .wallet-summary { flex: 1; } .wallet-button { min-height: 40px; } }
+
+/* Blockchain controls use the existing honey palette and typography. */
+.chain-role { display: grid; gap: .4rem; min-width: 7rem; }
+.chain-role > span { font-size: .75rem; color: var(--color-text-muted, #cfbd99); }
+.chain-role > strong { font-size: .9rem; }
+.chain-banner { padding: .85rem 1rem; border: 1px solid #977b3c; border-radius: .75rem; background: rgba(29, 25, 16, .88); margin: 0 0 1rem; overflow-wrap: anywhere; }
+.chain-deployment { font-size: .72rem; color: #c8b996; margin: 0 0 1rem; overflow-wrap: anywhere; }
+.chain-deployment code, .transaction-hash { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.transaction-hash { display: block; margin-top: .5rem; font-size: .75rem; overflow-wrap: anywhere; }
+.chain-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.chain-status { position: relative; }
+@media (max-width: 760px) { .chain-role { min-width: auto; } .chain-deployment { font-size: .65rem; } }

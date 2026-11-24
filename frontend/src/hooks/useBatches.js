@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useMockSession } from './useMockSession.js'
+import { useContractSession } from './useContractSession.js'
 
 export function useBatches() {
-  const { service, revision } = useMockSession()
+  const { service, revision } = useContractSession()
   const [result, setResult] = useState(null)
   useEffect(() => {
     let active = true

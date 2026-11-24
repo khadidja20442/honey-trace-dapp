@@ -13,6 +13,7 @@ export default function WalletProvider({ children }) {
     refresh: store.refresh,
     clearMessage: store.clearMessage,
     getProvider: store.getProvider,
+    getSnapshot: store.getSnapshot,
   }), [state, store])
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
 }
