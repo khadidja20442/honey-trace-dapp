@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import BatchDocuments from '../components/BatchDocuments.jsx'
+import BatchQrCode from '../components/BatchQrCode.jsx'
 import { normalizeBatchId } from '../utils/batchId.js'
 import { useContractSession } from '../hooks/useContractSession.js'
 import {
@@ -217,6 +218,8 @@ export default function PublicBatchPage() {
               ))}
             </ol>
           </section>
+
+          <BatchQrCode batchId={result.batch.id} />
 
           <Link
             className="button button-secondary"

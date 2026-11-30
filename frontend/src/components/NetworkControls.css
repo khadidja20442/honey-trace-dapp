@@ -1,0 +1,141 @@
+/* Compact gold controls; native selects retain keyboard and touch support. */
+.app-shell .topbar .network-controls .network-controls-actions {
+  gap: 12px;
+  align-items: end;
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.app-shell .topbar .network-controls .network-control-field {
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .2px;
+}
+
+.network-control-field > span:first-child {
+  padding-left: 3px;
+  color: #c8b994;
+}
+
+.network-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #c29c4b45;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3b311ccc, #201e17e8);
+  box-shadow: inset 0 1px 0 #ffe8b90b, 0 4px 14px #00000012;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.app-shell .topbar .network-controls .network-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  max-width: none;
+  margin: 0;
+  padding: 11px 34px 11px 39px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #f2e6ce;
+  color-scheme: dark;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  box-shadow: none;
+}
+
+.network-select select option { background: #242017; color: #f2e6ce; }
+.network-select:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px #efb43819; }
+.network-select select:focus-visible { outline: 0; }
+.network-select:has(select:disabled) { opacity: .55; }
+.network-select select:disabled { cursor: not-allowed; }
+
+.network-select-icon, .network-select-chevron {
+  position: absolute;
+  pointer-events: none;
+  color: var(--gold-light);
+}
+.network-select-icon { left: 13px; width: 17px; height: 17px; }
+.network-select-chevron { right: 12px; width: 15px; height: 15px; opacity: .8; }
+
+.app-shell .topbar .network-controls .network-role {
+  gap: 7px;
+  min-width: 0;
+}
+.network-role > span { padding-left: 3px; font-family: var(--font-heading); }
+.app-shell .topbar .network-controls .network-role > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #d3a5423b;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #b7872424, #b787240a);
+  color: #f4d48f;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+}
+.network-role-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 9px #efb43838; }
+
+.app-shell .topbar .network-controls .network-refresh {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid #cba65064;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #c79a362b, #47381c1c);
+  color: #f3d18b;
+  box-shadow: inset 0 1px 0 #ffe8b90b;
+}
+.network-refresh svg { display: block; width: 18px; height: 18px; flex: none; transition: transform .22s ease; }
+.network-switch { grid-column: 1 / -1; justify-self: start; }
+
+@media (hover: hover) {
+  .network-select:not(:has(select:disabled)):hover { border-color: #d7ad5b99; box-shadow: 0 4px 18px #0000001c; }
+  .app-shell .topbar .network-controls .network-refresh:hover:not(:disabled) {
+    background: #ba8a2836;
+    border-color: var(--gold-light);
+    transform: translateY(-1px);
+  }
+  .network-refresh:hover:not(:disabled) svg { transform: rotate(-32deg); }
+}
+
+@media (min-width: 901px) {
+  .network-control-field { flex: 0 1 195px; }
+  .network-control-field:has(#chain-network) { flex-basis: 160px; }
+  .network-control-field:has(#demo-actor) { flex-basis: 285px; }
+}
+
+@media (max-width: 900px) {
+  .app-shell .topbar .network-controls .network-controls-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .app-shell .topbar .network-controls .network-refresh { grid-column: 2; justify-self: end; }
+}
+
+@media (max-width: 600px) {
+  .app-shell .topbar .network-controls .network-select select { font-size: 16px; padding-left: 35px; padding-right: 27px; }
+  .network-select-icon { left: 11px; }
+  .network-select-chevron { right: 9px; }
+  .app-shell .topbar .network-controls .network-role > strong { font-size: 12px; padding-inline: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-select, .network-refresh, .network-refresh svg { transition: none; }
+}

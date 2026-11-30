@@ -19,6 +19,17 @@ const NETWORK_KEY = 'honeytrace.selected-network.v1'
 
 function initialNetwork(clients) {
   try {
+    const requestedNetwork = new URLSearchParams(
+      window.location.search,
+    ).get('network')
+
+    if (
+      requestedNetwork &&
+      Object.hasOwn(clients, requestedNetwork)
+    ) {
+      return requestedNetwork
+    }
+
     const saved = window.localStorage.getItem(NETWORK_KEY)
 
     if (saved && Object.hasOwn(clients, saved)) {
