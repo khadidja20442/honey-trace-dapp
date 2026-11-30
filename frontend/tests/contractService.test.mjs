@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMockContractService, MOCK_STORAGE_KEY } from '../src/services/contractService.js'
+import { createMockContractService, MOCK_STORAGE_KEY } from '../src/services/mockContractService.js'
 import { MOCK_ACCOUNTS, MOCK_ADMIN } from '../src/mock/lots.js'
 import { CREATION_NOTE, ROLES, STATUSES, UINT256_MAX } from '../src/config/domain.js'
 import { dateToTimestamp, kilogramsToGrams } from '../src/utils/formatters.js'

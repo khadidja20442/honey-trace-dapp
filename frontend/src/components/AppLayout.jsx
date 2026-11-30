@@ -2,8 +2,10 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { actorNavigation } from '../config/navigation.js'
 import WalletStatus from './WalletStatus.jsx'
-import MockControls from './MockControls.jsx'
-import MockSessionProvider from '../contexts/MockSessionProvider.jsx'
+import NetworkControls from './NetworkControls.jsx'
+import ChainStatus from './ChainStatus.jsx'
+import { useContractSession } from '../hooks/useContractSession.js'
+import ContractSessionProvider from '../contexts/ContractSessionProvider.jsx'
 import WalletProvider from '../contexts/WalletProvider.jsx'
 import HoneyBackdrop from './HoneyBackdrop.jsx'
 import AppIcon from './AppIcon.jsx'
@@ -21,11 +23,12 @@ function NavigationItem({ to, children, end = false }) {
 }
 
 export default function AppLayout() {
-  return <WalletProvider><MockSessionProvider><LayoutContent /></MockSessionProvider></WalletProvider>
+  return <WalletProvider><ContractSessionProvider><LayoutContent /></ContractSessionProvider></WalletProvider>
 }
 
 function LayoutContent() {
   const { pathname } = useLocation()
+  const { isDemo } = useContractSession()
   const pageLabel = actorNavigation.find((item) => item.path === pathname)?.label
     ?? (pathname === '/' ? 'Overview' : pathname.startsWith('/lot/') ? 'Batch traceability' : pathname === '/traceability' ? 'Traceability' : 'Page not found')
 
@@ -55,9 +58,9 @@ function LayoutContent() {
 
       <div className="app-body">
         {pathname === '/' && <HoneyBackdrop />}
-        <header className="topbar"><MockControls /><WalletStatus /></header>
-        <main id="main-content" className="main-content"><div className="route-content" key={pathname}><Outlet /></div></main>
-        <footer className="footer"><span>HoneyTrace <span className="footer-divider">/</span> From hive to shelf</span><span>Local demo · no blockchain transactions</span></footer>
+        <header className="topbar"><NetworkControls /><WalletStatus /></header>
+        <main id="main-content" className="main-content"><ChainStatus /><div className="route-content" key={pathname}><Outlet /></div></main>
+        <footer className="footer"><span>HoneyTrace <span className="footer-divider">/</span> From hive to shelf</span><span>{isDemo ? 'Demo · local simulation' : 'Blockchain traceability'}</span></footer>
       </div>
     </div>
   )

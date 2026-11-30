@@ -1,3 +1,5 @@
+> Historical Stage E checkpoint. The current application also includes Stage G blockchain integration. See STAGE_G_LOCAL_BLOCKCHAIN.md for the current setup and workflow. Statements below describing connection-only behavior refer to the previous checkpoint.
+
 # Stage E — basic MetaMask connection
 
 ## Scope

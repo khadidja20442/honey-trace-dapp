@@ -15,3 +15,5 @@ coverage.json
 ignition/deployments/chain-31337/
 
 .DS_Store
+# Each teammate generates their own local deployment; preserve the Sepolia manifest.
+frontend/src/contracts/HoneyTrace.local.json
