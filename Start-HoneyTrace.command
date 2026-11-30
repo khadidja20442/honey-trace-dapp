@@ -12,3 +12,4 @@ launcher_status=$?
 echo
 read -r -p "Press Enter to close this window..." _reply
 exit "$launcher_status"
+

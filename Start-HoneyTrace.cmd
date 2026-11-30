@@ -12,3 +12,4 @@ set "launcher_status=%errorlevel%"
 echo.
 pause
 exit /b %launcher_status%
+
