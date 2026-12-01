@@ -38,7 +38,7 @@ function LayoutContent() {
   }, [pathname, pageLabel])
 
   return (
-    <div className={`app-shell${pathname === '/' ? ' is-home' : ''}`}>
+    <div className={`app-shell${pathname === '/' ? ' is-home' : ''}`}> 
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar">
         <Link to="/" className="brand" aria-label="HoneyTrace home">

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Local development only. No Sepolia deployment or chain reset.
+// Local preview with phone access. No Sepolia deployment or chain reset.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -18,6 +18,51 @@ const IPFS_SERVER = path.join(ROOT, 'ipfs-server');
 const RPC_URL = 'http://127.0.0.1:8545';
 const IPFS_PORT = 8787;
 const IPFS_URL = `http://127.0.0.1:${IPFS_PORT}`;
+const LAUNCHER_VERSION = 2;
+
+function frontendAddresses(port, interfaces = os.networkInterfaces()) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('Invalid frontend port.');
+  }
+
+  const candidates = [];
+  const virtualInterface = /vethernet|hyper-v|wsl|docker|veth|vmnet|virtualbox|vbox|loopback|tailscale|zerotier|vpn|utun|^tun\d*|^tap\d*|^br-/i;
+
+  for (const [name, entries] of Object.entries(interfaces)) {
+    if (virtualInterface.test(name)) continue;
+
+    for (const entry of entries || []) {
+      if (
+        entry.internal ||
+        !['IPv4', 4].includes(entry.family) ||
+        net.isIP(entry.address) !== 4
+      ) continue;
+
+      const [first, second] = entry.address.split('.').map(Number);
+      const isPrivate = first === 10 ||
+        (first === 172 && second >= 16 && second <= 31) ||
+        (first === 192 && second === 168);
+
+      if (!isPrivate) continue;
+
+      const priority = /wi-?fi|wireless|wlan|airport|^en0$/i.test(name)
+        ? 0 : 1;
+      candidates.push({ address: entry.address, priority });
+    }
+  }
+
+  candidates.sort((a, b) => a.priority - b.priority);
+  const networkUrls = [...new Set(candidates.map(
+    ({ address }) => `http://${address}:${port}`
+  ))];
+  const localUrl = `http://localhost:${port}`;
+
+  return {
+    url: networkUrls[0] || localUrl,
+    localUrl,
+    networkUrls,
+  };
+}
 
 const PROJECT_ID = crypto
   .createHash('sha256')
@@ -76,6 +121,7 @@ function acquireLock() {
         JSON.stringify({
           pid: process.pid,
           projectId: PROJECT_ID,
+          launcherVersion: LAUNCHER_VERSION,
         })
       );
 
@@ -116,6 +162,7 @@ function updateLock(url) {
     JSON.stringify({
       pid: process.pid,
       projectId: PROJECT_ID,
+      launcherVersion: LAUNCHER_VERSION,
       url,
     })
   );
@@ -603,22 +650,24 @@ function openBrowser(url) {
 }
 
 async function startFrontend() {
-  for (let port = 5173; port <= 5193; port++) {
-    const url = `http://localhost:${port}`;
+  for (let port = 4173; port <= 4193; port++) {
+    const addresses = frontendAddresses(port);
+    const { url, localUrl } = addresses;
 
     try {
       const info = await httpRequest(
-        `${url}/__honeytrace_launcher`
+        `${localUrl}/__honeytrace_launcher`
       );
 
       if (
         info.projectId === PROJECT_ID &&
-        info.app === 'HoneyTraceLauncher'
+        info.app === 'HoneyTraceLauncher' &&
+        info.launcherVersion === LAUNCHER_VERSION
       ) {
         log(
           `Reusing this project's running frontend at ${url}`
         );
-        return { url };
+        return addresses;
       }
     } catch {
       // No matching frontend on this port.
@@ -631,7 +680,7 @@ async function startFrontend() {
       continue;
     }
 
-    log(`Starting frontend on port ${port}...`);
+    log(`Building the current frontend and starting preview on port ${port}...`);
 
     const worker = child(
       process.execPath,
@@ -640,7 +689,7 @@ async function startFrontend() {
       'Vite',
       true,
       {
-        VITE_DEFAULT_NETWORK: 'local',
+        VITE_DEFAULT_NETWORK: 'sepolia',
         VITE_LOCAL_RPC_URL: RPC_URL,
         VITE_IPFS_API_URL: IPFS_URL,
       }
@@ -649,19 +698,21 @@ async function startFrontend() {
     await untilReady(
       async () => {
         const info = await httpRequest(
-          `${url}/__honeytrace_launcher`
+          `${localUrl}/__honeytrace_launcher`
         );
-        return info.projectId === PROJECT_ID;
+        return info.projectId === PROJECT_ID &&
+          info.launcherVersion === LAUNCHER_VERSION;
       },
       worker,
-      'Vite'
+      'Vite preview',
+      180000
     );
 
-    return { url, worker };
+    return { ...addresses, worker };
   }
 
   throw new Error(
-    'Ports 5173-5193 are occupied. ' +
+    'Ports 4173-4193 are occupied. ' +
     'Close an unused development server and try again.'
   );
 }
@@ -671,22 +722,25 @@ async function frontendWorker() {
 
   if (
     !Number.isInteger(port) ||
-    port < 5173 ||
-    port > 5193
+    port < 4173 ||
+    port > 4193
   ) {
     throw new Error('Invalid frontend port.');
   }
 
-  const { createServer } = await import(
+  const { build, preview } = await import(
     pathToFileURL(resolveFrom('vite', FRONTEND)).href
   );
 
-  const server = await createServer({
+  // Rebuild on every new launch so preview includes the latest saved edits.
+  await build({ root: FRONTEND, clearScreen: false });
+
+  const server = await preview({
     root: FRONTEND,
     clearScreen: false,
 
-    server: {
-      host: 'localhost',
+    preview: {
+      host: '0.0.0.0',
       port,
       strictPort: true,
     },
@@ -695,7 +749,7 @@ async function frontendWorker() {
       {
         name: 'honeytrace-local-launcher',
 
-        configureServer(vite) {
+        configurePreviewServer(vite) {
           vite.middlewares.use((req, res, next) => {
             if (req.url !== '/__honeytrace_launcher') {
               return next();
@@ -710,6 +764,8 @@ async function frontendWorker() {
               JSON.stringify({
                 app: 'HoneyTraceLauncher',
                 projectId: PROJECT_ID,
+                launcherVersion: LAUNCHER_VERSION,
+                listenAddress: vite.httpServer.address()?.address,
               })
             );
           });
@@ -718,7 +774,6 @@ async function frontendWorker() {
     ],
   });
 
-  await server.listen();
   server.printUrls();
 
   let closing = false;
@@ -726,7 +781,10 @@ async function frontendWorker() {
   const close = async () => {
     if (closing) return;
     closing = true;
-    await server.close();
+    await new Promise((resolve, reject) => {
+      server.httpServer.close((error) => error ? reject(error) : resolve());
+      server.httpServer.closeAllConnections?.();
+    });
   };
 
   process.once('SIGINT', close);
@@ -858,7 +916,7 @@ async function terminateOwned() {
 }
 
 async function main() {
-  log('Starting HoneyTrace Local with IPFS uploads...');
+  log('Starting HoneyTrace with phone QR access and IPFS uploads...');
 
   const requiredFiles = [
     'hardhat.config.js',
@@ -902,14 +960,23 @@ async function main() {
   if (!acquireLock()) {
     const prior = readLock();
 
+    if (prior?.launcherVersion !== LAUNCHER_VERSION) {
+      throw new Error(
+        'The previous launcher is still running. Close its window, ' +
+        'then double-click Start-HoneyTrace again to enable phone access.'
+      );
+    }
+
     log(
       'A launcher for this project is already running. ' +
       'Keep its window open.'
     );
 
     if (prior?.url) {
-      log(prior.url);
-      openBrowser(prior.url);
+      const addresses = frontendAddresses(new URL(prior.url).port * 1);
+      log(`OPEN: ${addresses.url}`);
+      for (const url of addresses.networkUrls) log(`PHONE: ${url}`);
+      openBrowser(addresses.url);
     }
 
     return;
@@ -941,6 +1008,7 @@ async function main() {
       'react',
       'ethers',
       'multiformats',
+      'qrcode.react',
     ]);
 
     await installIfNeeded(IPFS_SERVER, [
@@ -1035,11 +1103,25 @@ async function main() {
     updateLock(frontend.url);
 
     log(`READY: ${frontend.url}`);
+    log(`LOCAL: ${frontend.localUrl}`);
+    for (const url of frontend.networkUrls) log(`PHONE: ${url}`);
+
+    if (!frontend.networkUrls.length) {
+      log(
+        'No Wi-Fi or Ethernet IPv4 address was found. ' +
+        'Connect to the same Wi-Fi as the phone, then restart this launcher.'
+      );
+    }
     log(`IPFS: ${IPFS_URL}/api/health`);
 
     log(
-      'Select Blockchain / Hardhat Local in the app ' +
-      'and chain 31337 in MetaMask.'
+      'Use the PHONE address on the computer before scanning a batch QR. ' +
+      'Keep the phone and computer on the same Wi-Fi.'
+    );
+
+    log(
+      'Sepolia is the default network. Hardhat Local is also available ' +
+      'from the Network menu.'
     );
 
     log(
@@ -1086,12 +1168,14 @@ async function main() {
   }
 }
 
-if (process.argv[2] === '--frontend-worker') {
+module.exports = { frontendAddresses };
+
+if (require.main === module && process.argv[2] === '--frontend-worker') {
   frontendWorker().catch((error) => {
     console.error(`[HoneyTrace] ${error.message}`);
     process.exitCode = 1;
   });
-} else {
+} else if (require.main === module) {
   main().catch(async (error) => {
     console.error(`\n[HoneyTrace] ERROR: ${error.message}`);
     process.exitCode = 1;
