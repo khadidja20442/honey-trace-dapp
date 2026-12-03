@@ -11,7 +11,7 @@ dotenv.config({
 
 const jwt = process.env.PINATA_JWT?.trim();
 const port = Number(process.env.PORT || 8787);
-const host = "127.0.0.1";
+const host = "0.0.0.0";
 
 if (!jwt) {
   console.error("Missing PINATA_JWT in ipfs-server/.env");
